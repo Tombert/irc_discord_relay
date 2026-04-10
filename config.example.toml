@@ -1,0 +1,30 @@
+[irc]
+bind = "0.0.0.0:6667"
+# Optional. If set, the IRC client must send PASS before NICK/USER.
+# password = "letmein"
+server_name = "discord.bridge"
+motd = "Welcome to the Discord IRC bridge."
+# Suppress per-Discord-user JOIN/PART notifications. Default true. Set false
+# if you actually want each Discord author to JOIN the channel before speaking.
+hide_joins = true
+
+# Where channel bindings and nick assignments are persisted.
+# Created on first run. After that it is the source of truth - the
+# [[channels]] section below is only a one-time seed.
+state_path = "state.toml"
+
+[discord]
+# Bot token from https://discord.com/developers/applications
+# In the bot settings, enable the MESSAGE CONTENT INTENT.
+token = "PUT_BOT_TOKEN_HERE"
+
+# Optional initial channel bindings. Only used the first time the bridge
+# starts (when state.toml does not yet exist). After that, manage channels
+# at runtime via the &bridge control channel:
+#   list                  - show numbered Discord channels
+#   add <num> <#name>     - bind one
+#   del <#name>           - unbind one
+#   help                  - full command list
+[[channels]]
+discord_id = 123456789012345678
+irc_name = "#general"
