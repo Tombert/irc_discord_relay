@@ -14,9 +14,11 @@ hide_joins = true
 state_path = "state.toml"
 
 [discord]
-# Bot token from https://discord.com/developers/applications
-# In the bot settings, enable the MESSAGE CONTENT INTENT.
-token = "PUT_BOT_TOKEN_HERE"
+# Path to the Unix domain socket the Node browser service listens on.
+# In the Docker image this is /tmp/discord_rela.sock and you don't need to
+# touch it. If you run the bridge and the Node service separately on the
+# host, point both at the same path.
+socket_path = "/tmp/discord_rela.sock"
 
 # Optional initial channel bindings. Only used the first time the bridge
 # starts (when state.toml does not yet exist). After that, manage channels

@@ -43,7 +43,13 @@ fn default_state_path() -> String {
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct DiscordConfig {
-    pub token: String,
+    /// Path to the Unix-domain socket where the Node browser service is listening.
+    #[serde(default = "default_socket_path")]
+    pub socket_path: String,
+}
+
+fn default_socket_path() -> String {
+    "/tmp/discord_rela.sock".into()
 }
 
 impl Config {

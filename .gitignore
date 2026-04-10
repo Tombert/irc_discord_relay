@@ -15,5 +15,11 @@ config.toml
 state.toml
 *.token
 
+# Node service
+discord_rela_browser/node_modules/
+
+# Chrome profile (contains your Discord session)
+chrome-profile/
+
 # Logs
 *.log
