@@ -127,7 +127,7 @@ to actually see a browser window to type your password.
 Open a terminal and grab the source:
 
 ```
-git clone https://github.com/<you>/discord_rela.git
+git clone https://github.com/tombert/discord_rela.git
 cd discord_rela/discord_rela_browser
 ```
 
@@ -258,7 +258,24 @@ sudo chmod 600 /etc/discord_rela/config.toml
 If you don't want random people on your LAN connecting, set `password` to
 something. Anything else with a default value can stay as a default.
 
-### Step 5 — run the container
+### Step 5 — build and run the container
+
+The container isn't published anywhere — you build it from source on the
+Pi yourself. Still on the Pi:
+
+```
+git clone https://github.com/tombert/discord_rela.git
+cd discord_rela
+docker build -t discord_rela .
+```
+
+The first build takes a while — Docker pulls the Playwright base image
+(about 1.7 GB, contains a full Chromium), then builds the Rust binary
+inside a Rust toolchain image, then installs the Node service deps. On a
+Pi 4 expect 5 to 15 minutes from a cold cache. After that, incremental
+rebuilds are quick because of layer caching.
+
+Then run it:
 
 ```
 docker run -d \
@@ -266,16 +283,11 @@ docker run -d \
   -v /etc/discord_rela:/data \
   -p 6667:6667 \
   --restart unless-stopped \
-  ghcr.io/<you>/discord_rela:latest
+  discord_rela
 ```
 
-Replace `<you>` with the GitHub user/org you forked into. The image is
-multi-arch (amd64 + arm64); Docker pulls the right one for the Pi
-automatically.
-
-First pull will take a while — the image is around 1.7 GB because it
-contains a full Chromium. Subsequent updates are much smaller because of
-layer caching.
+Note `discord_rela` at the end — that's the local image tag we built,
+not a registry path.
 
 #### Verifying it works
 
@@ -386,10 +398,12 @@ rest of this README is reference material.
 
 ## Updating to a new version
 
-When there's a new image on GHCR, pull and recreate:
+Pull the latest source and rebuild on the Pi:
 
 ```
-docker pull ghcr.io/<you>/discord_rela:latest
+cd ~/discord_rela
+git pull
+docker build -t discord_rela .
 docker stop discord_rela
 docker rm discord_rela
 docker run -d \
@@ -397,14 +411,14 @@ docker run -d \
   -v /etc/discord_rela:/data \
   -p 6667:6667 \
   --restart unless-stopped \
-  ghcr.io/<you>/discord_rela:latest
+  discord_rela
 ```
 
-Your `/data` volume (config, state, profile) is preserved across recreates.
+Your `/data` volume (config, state, profile) is preserved across the
+stop/rm/run cycle, so your bound channels and nicks survive intact.
 
-If you'd rather not type that every time, install
-[watchtower](https://containrrr.dev/watchtower/) and let it handle updates
-for you.
+The rebuild is usually quick because Docker reuses cached layers — only
+the layers affected by what changed in `git pull` get rebuilt.
 
 ---
 
