@@ -127,7 +127,7 @@ to actually see a browser window to type your password.
 Open a terminal and grab the source:
 
 ```
-git clone https://github.com/tombert/discord_rela.git
+git clone https://github.com/Tombert/irc_discord_relay.git
 cd discord_rela/discord_rela_browser
 ```
 
@@ -264,7 +264,7 @@ The container isn't published anywhere — you build it from source on the
 Pi yourself. Still on the Pi:
 
 ```
-git clone https://github.com/tombert/discord_rela.git
+git clone https://github.com/Tombert/irc_discord_relay.git
 cd discord_rela
 docker build -t discord_rela .
 ```
