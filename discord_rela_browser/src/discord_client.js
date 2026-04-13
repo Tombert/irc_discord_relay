@@ -31,21 +31,18 @@ class DiscordClient extends EventEmitter {
       if (!url.includes('gateway.discord')) return;
 
       console.log(`[discord] gateway connected: ${url}`);
-      const decoder = new ZlibDecoder();
+      const decoder = new ZlibDecoder((text) => {
+        this._handleGatewayText(text);
+      });
 
       ws.on('framereceived', (frame) => {
         try {
           const payload = frame.payload;
-          // Compressed gateway: payload is binary (Buffer). Uncompressed
-          // (rare for Discord) would be string.
           if (typeof payload === 'string') {
             this._handleGatewayText(payload);
             return;
           }
-          const text = decoder.push(payload);
-          if (text !== null) {
-            this._handleGatewayText(text);
-          }
+          decoder.feed(payload);
         } catch (e) {
           console.error('[discord] frame decode error:', e.message);
         }
